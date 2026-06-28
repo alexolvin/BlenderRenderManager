@@ -8,7 +8,7 @@
 
 Blender Render Manager is a high-performance utility designed to automate and optimize Blender rendering via the Command Line Interface (CLI). It supports advanced rendering schemes, smart frame copying, and full automation of the rendering pipeline.
 
-📖 [Українська](README.ua.md) · [Русский](README.ru.md)
+📖 [Українська](README.ua.md) · [Русский](README.ru.md) · [Čeština](README.cz.md) · [Français](README.fr.md)
 
 ![Main Interface](screenshot.png)
 
