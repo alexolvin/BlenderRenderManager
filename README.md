@@ -1,84 +1,93 @@
 # Blender Render Manager
-[![GitHub release](https://img.shields.io/github/v/release/yourname/BlenderRenderManager?include_prereleases&style=flat-square)](https://github.com/yourname/BlenderRenderManager/releases)
-[![Go Report Card](https://goreportcard.com/badge/github.com/yourname/BlenderRenderManager)](https://goreportcard.com/report/github.com/yourname/BlenderRenderManager)
+
+[![GitHub release](https://img.shields.io/github/v/release/alexolvin/BlenderRenderManager?include_prereleases&style=flat-square)](https://github.com/alexolvin/BlenderRenderManager/releases)
+[![Go Report Card](https://goreportcard.com/badge/github.com/alexolvin/BlenderRenderManager)](https://goreportcard.com/report/github.com/alexolvin/BlenderRenderManager)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**Smart Batch Rendering Manager for Blender**
+**Smart batch rendering manager for Blender**
 
-Blender Render Manager is a high-performance utility designed to optimize and automate the rendering process in Blender using its Command Line Interface (CLI). It introduces "Smart Copying" mechanisms to skip redundant frames and drastically reduce rendering time for animations with static or semi-static segments.
+Blender Render Manager is a high-performance utility designed to automate and optimize Blender rendering via the Command Line Interface (CLI). It supports advanced rendering schemes, smart frame copying, and full automation of the rendering pipeline.
+
+📖 [Українська](README.uk.md) · [Русский](README.ru.md)
 
 ![Main Interface](screenshot.png)
 
-## 🚀 Key Features
+## 🚀 Features
 
-*   **Multi-Profile Management**: Create and save unlimited profiles with unique settings (paths, ranges, formats).
-*   **Smart Rendering Schemes**: Choose from over 10 optimized patterns (e.g., render every 2nd frame, copy previous for others).
-*   **Automatic Frame Range Extraction**: Fetch `start` and `end` frame data directly from `.blend` files via background Python execution.
-*   **High-Fidelity Formats**: Full support for PNG, JPEG, TIFF, and advanced HDR/Multi-layer formats (EXR, OpenEXR Multilayer).
-*   **Theme-Aware Icons**: Seamlessly switches between light and dark modes to match your system theme.
-*   **Process Automation**: Includes an optional "Shutdown PC" feature upon completion of all rendering tasks.
-*   **Cross-Platform Ready**: Built with Go and the Fyne framework for high performance and native feel.
+- **Profiles** — unlimited number of profiles, each with its own settings
+- **Smart Rendering Schemes** (10+ presets):
+  | Scheme | Description |
+  |--------|-------------|
+  | `"1"` | Every frame |
+  | `"2"` | Every 2nd frame (0→1) |
+  | `"2.5"` | 0→1→2, 3→4 — combined patterns |
+  | `"3"` | Every 3rd frame |
+  | `"3.5"` | 0→1→2→3, 4→5→6→7 |
+  | `"4"` | Every 4th frame |
+- **Automatic Frame Range Detection** — extracts frame start/end directly from a `.blend` file via a built-in Python call
+- **Output Formats** — PNG, JPEG, TIFF, EXR (HDR), OPEN_EXR_MULTILAYER
+- **Smart Frame Copying** — skipped frames are automatically filled by copying the last rendered frame
+- **Rename or Overwrite** — when a filename already exists, the app can either overwrite it or rename with a suffix
+- **Auto-shutdown** — optional PC shutdown after all rendering tasks complete
+- **Window Position & Size** — the application remembers the window layout between launches
+- **Single Executable** — fully self-contained `.exe` (one file, no dependencies)
+- **Cross-Platform** — runs on Windows 10/11 and Linux (Ubuntu, AlmaLinux, RHEL)
 
-## 🏗 Architecture & Modules
+## 🏗 Architecture
 
-The project is structured into two main layers: **Core** (Business Logic) and **GUI** (User Interface).
+The project is structured into two main layers:
 
-### 🛠 Core Modules (`/core`)
+### Core (`/core`)
+| Module | Description |
+|:-------|:------------|
+| `blender.go` | Orchestrates the Blender CLI: background rendering (`-b`), Python-based metadata extraction (`--python-expr`) |
+| `scheme_parser.go` | Parses rendering scheme strings (`"1"`, `"2.5"`, `"3.5"`, …) into a deterministic sequence of `render` and `copy` actions |
+| `profile.go` & `config.go` | Manages persistent application state — profiles, window size, Blender path — all stored in `BlenderRenderManager.json` |
+| `process_*.go` | Platform-specific process launch and file dialog helpers (Windows vs Linux) |
+
+### GUI (`/gui`)
+Built with the **Fyne** framework for a modern, GPU-accelerated interface.
 
 | Module | Description |
-| :--- | :--- |
-| `blender.go` | Orchestrates the Blender CLI. Handles background rendering (`-b`) and metadata extraction using custom Python expressions (`--python-expr`). |
-| `scheme_parser.go` | The "brain" of the smart rendering logic. Parses complex "1.5", "2.5", "3.5" patterns into a deterministic sequence of `render` and `copy` actions. |
-| `profile.go` & `config.go` | Manages the application's persistent state. All profiles and global settings are stored in a human-readable `BlenderRenderManager.json`. |
+|:-------|:------------|
+| `mainwindow.go` | Main dashboard with profile list, real-time progress tracking, and log console |
+| `task_dialog.go` | Modal dialog for creating and editing rendering profiles |
+| `settings.go` | Global configuration — Blender path, output defaults, UI theme |
+| `sysfont_*.go` | Platform-specific system font detection for crisp text rendering |
 
-### 🎨 GUI Module (`/gui`)
+## ⚙️ How to Use
 
-The UI is built using the **Fyne** framework, providing a modern, GPU-accelerated interface.
+1. Launch `BlenderRenderManager` (or `BlenderRenderManager.exe` on Windows)
+2. Create or select a profile
+3. Configure:
+   - Frame range (or click **"Get from Blend file"** to auto-detect)
+   - Rendering scheme
+   - Path to the `.blend` file
+   - Output directory
+   - Filename template (e.g. `Test [0000]`)
+   - Output format
+4. Click **"Start Rendering"**
 
-*   `mainwindow.go`: Implements the main dashboard, real-time progress tracking, and log console.
-*   `task_dialog.go`: A modal configuration window for creating and editing rendering profiles.
-*   `settings.go`: Global configuration interface for Blender paths and UI preferences.
+The app will render only the required frames via Blender CLI and automatically fill in skipped frames by copying the previous rendered frame.
 
-## ⚙️ Core Mechanisms
-
-### 🧠 Smart Copying Logic
-Instead of rendering every single frame, the manager can render a "key frame" and copy it to subsequent frames based on the selected **Scheme**. This is ideal for:
-- 2D animation styles (e.g., "On Twos").
-- Previews of slow-moving camera movements.
-- Reducing GPU load for non-essential frame sequences.
-
-### 🐍 Python Integration
-To extract frame ranges without opening the Blender UI, the manager executes a lightweight Python snippet within the Blender process:
-```python
-import bpy; scene = bpy.context.scene; print(f"___FR___{scene.frame_start}|{scene.frame_end}___FR___")
-```
-This is captured and parsed in Go to pre-fill your task configuration.
-
-## 🛠 Installation & Build
+## 🛠 Build from Source
 
 ### Prerequisites
-- [Go](https://golang.org/dl/) (1.20 or later)
-- [Blender](https://www.blender.org/download/) (3.x - 4.x recommended)
+- [Go](https://golang.org/dl/) 1.20+
+- [Blender](https://www.blender.org/download/) 3.x – 5.x
 
-### Build on Windows
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourname/BlenderRenderManager.git
-   cd BlenderRenderManager
-   ```
-2. Run the build script:
-   ```cmd
-   build.bat
-   ```
-   Or for a clean release build:
-   ```cmd
-   build-release.bat
-   ```
-   *Prerequisites: Go + GCC (MinGW-w64) in PATH.*
+### Windows
+```cmd
+git clone https://github.com/alexolvin/BlenderRenderManager.git
+cd BlenderRenderManager
+build.bat
+```
+For a clean release build: `build-release.bat`
+> *Requires Go + GCC (MinGW-w64) in PATH.*
 
-### Build on Linux (Ubuntu 24.04 / AlmaLinux 9.7)
+### Linux (Ubuntu 24.04 / AlmaLinux 9.7)
 
-1. **Install build dependencies:**
+1. **Install dependencies:**
 
    **Ubuntu/Debian:**
    ```bash
@@ -92,30 +101,25 @@ This is captured and parsed in Go to pre-fill your task configuration.
        libXrandr-devel libXrender-devel libXi-devel mesa-libGL-devel zenity
    ```
 
-2. **Clone the repository:**
+2. **Clone & build:**
    ```bash
-   git clone https://github.com/yourname/BlenderRenderManager.git
+   git clone https://github.com/alexolvin/BlenderRenderManager.git
    cd BlenderRenderManager
-   ```
-
-3. **Build the executable:**
-   ```bash
    ./build.sh
    ```
-   Or for a minimal release build:
-   ```bash
-   ./build-release.sh
-   ```
+   For a minimal release build: `./build-release.sh`
 
-4. **Run:**
+3. **Run:**
    ```bash
    ./BlenderRenderManager
    ```
 
-> **Note:** `zenity` is used for native file dialogs on Linux. If not installed, the app falls back to Fyne's built-in file dialogs automatically.
+> **Note:** `zenity` is used for native file dialogs on Linux. If not installed, the app falls back to Fyne's built-in dialogs automatically.
 
 ## 📄 Configuration
-The application generates a `BlenderRenderManager.json` in its root folder. Example structure:
+
+The application generates a `BlenderRenderManager.json` file next to the executable:
+
 ```json
 {
   "blender_path": "C:\\Program Files\\Blender Foundation\\Blender 4.0\\blender.exe",
@@ -132,8 +136,27 @@ The application generates a `BlenderRenderManager.json` in its root folder. Exam
 }
 ```
 
+## 🧠 Smart Copying Logic
+
+Instead of rendering every single frame, the manager renders a "key frame" and copies it to subsequent frames based on the selected **scheme**. This is ideal for:
+
+- 2D animation ("on twos", "on threes")
+- Preview renders of slow camera movements
+- Reducing GPU load for non-critical frame sequences
+
+## 🐍 Python Integration
+
+To extract frame ranges without opening the Blender UI, the app runs a lightweight Python snippet:
+
+```python
+import bpy; scene = bpy.context.scene; print(f"___FR___{scene.frame_start}|{scene.frame_end}___FR___")
+```
+
+The output is captured and parsed in Go to pre-fill the task configuration.
+
 ## 📜 License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+MIT — see [LICENSE](LICENSE) for details.
 
 ---
-*Created with ❤️ by the Blender Community.*
+*Created with ❤️ for the Blender Community*
