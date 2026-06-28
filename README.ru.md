@@ -3,7 +3,7 @@
 [![Go Report Card](https://goreportcard.com/badge/github.com/alexolvin/BlenderRenderManager)](https://goreportcard.com/report/github.com/alexolvin/BlenderRenderManager)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[English](README.md) &nbsp;|&nbsp; [Українська](README.uk.md)
+[English](README.md) &nbsp;|&nbsp; [Українська](README.ua.md)
 
 **Умный менеджер пакетного рендеринга Blender**
 
