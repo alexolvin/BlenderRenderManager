@@ -1,0 +1,24 @@
+{
+    "FixedFileInfo": {
+        "FileVersion": { "Major": 1, "Minor": 1, "Patch": 5, "Build": 0 },
+        "ProductVersion": { "Major": 1, "Minor": 1, "Patch": 5, "Build": 0 },
+        "FileFlagsMask": "3F",
+        "FileFlags": "00",
+        "FileOS": "40004",
+        "FileType": "01",
+        "FileSubType": "00"
+    },
+    "StringFileInfo": {
+        "CompanyName": "Personal Project",
+        "FileDescription": "Blender Render Manager",
+        "FileVersion": "1.1.5",
+        "InternalName": "BlenderRenderManager",
+        "LegalCopyright": "© 2026",
+        "OriginalFilename": "BlenderRenderManager.exe",
+        "ProductName": "BlenderRenderManager",
+        "ProductVersion": "1.1.5"
+    },
+    "VarFileInfo": {
+        "Translation": { "LangID": "0409", "CharsetID": "04B0" }
+    }
+}
