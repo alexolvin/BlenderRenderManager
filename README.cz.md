@@ -91,9 +91,8 @@ Aplikace vyrenderuje pouze požadované snímky přes CLI Blenderu a automaticky
 ```cmd
 git clone https://github.com/alexolvin/BlenderRenderManager.git
 cd BlenderRenderManager
-build.bat
+scripts\build-windows.bat
 ```
-Pro čistou sestavu verze: `build-release.bat`
 > *Potřebujete Go + GCC (MinGW-w64) v PATH.*
 
 ### Linux (Ubuntu 24.04 / AlmaLinux 9.7)
@@ -116,9 +115,8 @@ Pro čistou sestavu verze: `build-release.bat`
    ```bash
    git clone https://github.com/alexolvin/BlenderRenderManager.git
    cd BlenderRenderManager
-   ./build.sh
+   ./scripts/build-linux.sh
    ```
-   Pro minimální sestavu verze: `./build-release.sh`
 
 3. **Spuštění:**
    ```bash

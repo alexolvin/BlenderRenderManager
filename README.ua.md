@@ -91,9 +91,8 @@ Blender Render Manager — це інструмент високої продук
 ```cmd
 git clone https://github.com/alexolvin/BlenderRenderManager.git
 cd BlenderRenderManager
-build.bat
+scripts\build-windows.bat
 ```
-Для чистої release-збірки: `build-release.bat`
 > *Потрібні Go + GCC (MinGW-w64) у PATH.*
 
 ### Linux (Ubuntu 24.04 / AlmaLinux 9.7)
@@ -116,9 +115,8 @@ build.bat
    ```bash
    git clone https://github.com/alexolvin/BlenderRenderManager.git
    cd BlenderRenderManager
-   ./build.sh
+   ./scripts/build-linux.sh
    ```
-   Для мінімальної release-збірки: `./build-release.sh`
 
 3. **Запуск:**
    ```bash

@@ -80,9 +80,8 @@ The app will render only the required frames via Blender CLI and automatically f
 ```cmd
 git clone https://github.com/alexolvin/BlenderRenderManager.git
 cd BlenderRenderManager
-build.bat
+scripts\build-windows.bat
 ```
-For a clean release build: `build-release.bat`
 > *Requires Go + GCC (MinGW-w64) in PATH.*
 
 ### Linux (Ubuntu 24.04 / AlmaLinux 9.7)
@@ -105,9 +104,8 @@ For a clean release build: `build-release.bat`
    ```bash
    git clone https://github.com/alexolvin/BlenderRenderManager.git
    cd BlenderRenderManager
-   ./build.sh
+   ./scripts/build-linux.sh
    ```
-   For a minimal release build: `./build-release.sh`
 
 3. **Run:**
    ```bash

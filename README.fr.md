@@ -91,9 +91,8 @@ L'application ne rend que les images requises via la CLI Blender et remplit auto
 ```cmd
 git clone https://github.com/alexolvin/BlenderRenderManager.git
 cd BlenderRenderManager
-build.bat
+scripts\build-windows.bat
 ```
-Pour une version propre : `build-release.bat`
 > *Nécessite Go + GCC (MinGW-w64) dans le PATH.*
 
 ### Linux (Ubuntu 24.04 / AlmaLinux 9.7)
@@ -116,9 +115,8 @@ Pour une version propre : `build-release.bat`
    ```bash
    git clone https://github.com/alexolvin/BlenderRenderManager.git
    cd BlenderRenderManager
-   ./build.sh
+   ./scripts/build-linux.sh
    ```
-   Pour une version minimale : `./build-release.sh`
 
 3. **Lancement :**
    ```bash

@@ -1,16 +1,28 @@
 @echo off
-setlocal enabledelayedexpansion
 
-:: ── Resolve directories ──────────────────────────────────────────────────
-set "SCRIPT_DIR=%~dp0"
-set "PROJECT_DIR=%SCRIPT_DIR%.."
+:: - Resolve directories (absolute paths) -
+pushd "%~dp0" >nul
+set "SCRIPT_DIR=%CD%"
+popd
+
+pushd "%SCRIPT_DIR%\.." >nul
+set "PROJECT_DIR=%CD%"
+popd
+
 set "APP_NAME=BlenderRenderManager"
 set "ICON_PATH=%PROJECT_DIR%\assets\logo-nik.png"
-set "GO_LDFLAGS=-H windowsgui -s -w"
 set "RELEASE_DIR=%PROJECT_DIR%\release"
 
+:: Verify we can find go.mod in PROJECT_DIR
+if not exist "%PROJECT_DIR%\go.mod" (
+    echo [ERROR] Cannot find go.mod in %PROJECT_DIR%
+    echo   Make sure to run this script from the project root: scripts\build-windows.bat
+    pause
+    exit /b 1
+)
+
 echo ============================================================
-echo   %APP_NAME% — Windows Build
+echo   %APP_NAME% - Windows Build
 echo   Project: %PROJECT_DIR%
 echo ============================================================
 
@@ -24,7 +36,7 @@ if errorlevel 1 (
 )
 for /f "tokens=*" %%v in ('go version') do echo [INFO] %%v
 
-:: 2. Check for GCC (CGO required for Fyne)
+:: 2. Check for GCC (CGO required for Fyne on Windows)
 gcc --version >nul 2>&1
 if errorlevel 1 (
     echo [WARNING] GCC ^(MinGW-w64^) not found in current session!
@@ -47,8 +59,8 @@ if errorlevel 1 (
     go install github.com/josephspurrier/goversioninfo/cmd/goversioninfo@latest
 )
 
-:: ── Build (from project root) ─────────────────────────────────────────────
-pushd "%PROJECT_DIR%"
+:: - Build (from project root) -
+cd /d "%PROJECT_DIR%"
 
 echo.
 echo [1/4] go mod tidy...
@@ -59,7 +71,7 @@ if exist "resource.syso" del "resource.syso"
 goversioninfo -icon "%ICON_PATH%" versioninfo.json
 
 echo [3/4] Building executable...
-go build -ldflags "%GO_LDFLAGS%" -trimpath -o "%APP_NAME%.exe" .
+go build -ldflags "-H windowsgui -s -w" -trimpath -o "%APP_NAME%.exe" .
 
 :: 5. Copy to release/
 if not exist "%RELEASE_DIR%" mkdir "%RELEASE_DIR%"
@@ -70,9 +82,7 @@ if exist "%APP_NAME%.exe" (
 )
 copy /y app.manifest "%RELEASE_DIR%\" >nul
 
-popd
-
-:: ── Done ───────────────────────────────────────────────────────────────────
+:: - Done -
 if exist "%RELEASE_DIR%\%APP_NAME%.exe" (
     echo.
     echo ============================================================
